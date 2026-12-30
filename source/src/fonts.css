@@ -1,0 +1,12 @@
+@font-face{font-family:Be;font-style:normal;font-weight:500;src:url(./assets/be-vietnam-pro-latin-500-normal.woff2) format("woff2");font-display:swap;}
+@font-face{font-family:Be;font-style:normal;font-weight:500;src:url(./assets/be-vietnam-pro-vietnamese-500-normal.woff2) format("woff2");font-display:swap;unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+306,U+308-309,U+31B,U+323,U+1EA0-1EF9,U+20AB;}
+@font-face{font-family:Be;font-style:normal;font-weight:600;src:url(./assets/be-vietnam-pro-latin-600-normal.woff2) format("woff2");font-display:swap;}
+@font-face{font-family:Be;font-style:normal;font-weight:600;src:url(./assets/be-vietnam-pro-vietnamese-600-normal.woff2) format("woff2");font-display:swap;unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+306,U+308-309,U+31B,U+323,U+1EA0-1EF9,U+20AB;}
+@font-face{font-family:Plex;font-style:normal;font-weight:400;src:url(./assets/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-display:swap;}
+@font-face{font-family:Plex;font-style:normal;font-weight:400;src:url(./assets/ibm-plex-mono-vietnamese-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+306,U+308-309,U+31B,U+323,U+1EA0-1EF9,U+20AB;}
+@font-face{font-family:Prime;font-style:normal;font-weight:400;src:url(./assets/courier-prime-latin-400-normal.woff2) format("woff2");font-display:swap;}
+@font-face{font-family:Prime;font-style:normal;font-weight:400;src:url(./assets/courier-prime-latin-ext-400-normal.woff2) format("woff2");font-display:swap;}
+@font-face{font-family:Prime;font-style:normal;font-weight:700;src:url(./assets/courier-prime-latin-700-normal.woff2) format("woff2");font-display:swap;}
+@font-face{font-family:Prime;font-style:normal;font-weight:700;src:url(./assets/courier-prime-latin-ext-700-normal.woff2) format("woff2");font-display:swap;}
+@font-face{font-family:Lora;font-style:italic;font-weight:400 700;src:url(./assets/lora-latin-wght-italic.woff2) format("woff2");font-display:swap;}
+@font-face{font-family:Lora;font-style:italic;font-weight:400 700;src:url(./assets/lora-vietnamese-wght-italic.woff2) format("woff2");font-display:swap;unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+306,U+308-309,U+31B,U+323,U+1EA0-1EF9,U+20AB;}

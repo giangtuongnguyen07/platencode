@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#181818">
+<title>Platen Studio</title>
+<link rel="preconnect" href="https://godbolt.org" crossorigin>
+<link rel="icon" href="data:,">
+<style>/*STYLE*/</style>
+</head>
+<body data-paper="black">
+<header>
+  <div class="bar">
+    <div class="brand"><span class="machine" aria-hidden="true"><i></i><b></b><em></em></span>Platen</div>
+    <span class="studio">Studio</span><span class="vline"></span>
+    <button id="explore" title="Cây thư mục (Ctrl + B)" aria-label="Cây thư mục"><i data-lucide="panel-left"></i></button>
+    <div class="fileTools">
+      <button id="fileButton" title="Tệp và chỉnh sửa" aria-expanded="false" aria-controls="fileMenu">
+        <span>Tệp</span><i data-lucide="chevron-down"></i>
+      </button>
+      <div id="fileMenu" hidden>
+        <button id="create"><i data-lucide="file-plus"></i>Tệp mới</button>
+        <button id="createFolder"><i data-lucide="folder-plus"></i>Thư mục mới</button>
+        <button id="open"><i data-lucide="file-code-2"></i>Mở các tệp<kbd>Ctrl O</kbd></button>
+        <button id="openFolder"><i data-lucide="folder-open"></i>Mở thư mục…</button>
+        <button id="save"><i data-lucide="download"></i>Tải tệp hiện tại<kbd>Ctrl S</kbd></button>
+        <button id="export"><i data-lucide="archive"></i>Tải dự án ZIP</button>
+        <hr>
+        <button id="undo"><i data-lucide="undo-2"></i>Hoàn tác<kbd>Ctrl Z</kbd></button>
+        <button id="redo"><i data-lucide="redo-2"></i>Làm lại<kbd>Ctrl Y</kbd></button>
+        <button id="find"><i data-lucide="search"></i>Tìm và thay thế<kbd>Ctrl F</kbd></button>
+        <button id="line"><i data-lucide="list-ordered"></i>Đi tới dòng<kbd>Ctrl G</kbd></button>
+        <button id="comment"><i data-lucide="message-square-code"></i>Chú thích dòng<kbd>Ctrl /</kbd></button>
+        <button id="complete"><i data-lucide="braces"></i>Gợi ý mã<kbd>Ctrl Space</kbd></button>
+      </div>
+      <input type="file" id="cppFile" multiple hidden>
+      <input type="file" id="folderInput" multiple webkitdirectory hidden>
+    </div>
+    <div class="fill"></div>
+    <div class="papers" role="group" aria-label="Màu giấy">
+      <button data-color="cream" title="Giấy cổ điển" aria-label="Giấy cổ điển" aria-pressed="false"></button>
+      <button data-color="white" title="Giấy trắng" aria-label="Giấy trắng" aria-pressed="false"></button>
+      <button data-color="black" title="Giấy đen" aria-label="Giấy đen" aria-pressed="true"></button>
+    </div>
+    <span class="vline"></span>
+    <button id="mono" aria-label="Chữ một màu" aria-pressed="false" title="Chữ một màu kiểu máy đánh chữ">Aa</button>
+    <button id="sound" aria-label="Âm phím" title="Bật hoặc tắt âm phím" aria-pressed="true"><i data-lucide="volume-2"></i><i data-lucide="volume-x"></i></button>
+    <button id="lamp" aria-label="Đèn rọi" title="Bật hoặc tắt đèn rọi" aria-pressed="false"><i data-lucide="lamp-desk"></i></button>
+    <button id="focus" title="Thu gọn hoặc mở rộng trình soạn thảo" aria-label="Mở rộng trình soạn thảo" aria-pressed="false"><i data-lucide="maximize"></i><i data-lucide="minimize"></i></button>
+    <span class="vline end"></span>
+    <button id="run" aria-label="Chạy chương trình" aria-keyshortcuts="F10" title="Chạy chương trình (F10)"><i data-lucide="play"></i><i data-lucide="square"></i></button>
+  </div>
+</header>
+<main>
+  <nav id="explorer" aria-label="Cây thư mục">
+    <div class="projectBar">
+      <button id="root" title="Chọn thư mục gốc">Dự án</button><div class="fill"></div>
+      <button id="newFile" title="Tệp mới" aria-label="Tệp mới"><i data-lucide="file-plus"></i></button>
+      <button id="newFolder" title="Thư mục mới" aria-label="Thư mục mới"><i data-lucide="folder-plus"></i></button>
+      <button id="importFolder" title="Mở thư mục từ máy" aria-label="Mở thư mục từ máy"><i data-lucide="folder-open"></i></button>
+    </div>
+    <div id="tree"></div>
+    <button id="zip"><i data-lucide="archive"></i>Tải dự án ZIP</button>
+  </nav>
+  <section class="desk" aria-label="Soạn thảo">
+    <div class="tabBar"><div id="tabs" role="tablist" aria-label="Tệp đã mở"></div>
+      <button id="plus" title="Tệp mới" aria-label="Mở tệp mới"><i data-lucide="plus"></i></button>
+    </div>
+    <div id="empty" hidden><button id="startFile"><i data-lucide="file-plus"></i>Tệp mới</button><button id="startOpen"><i data-lucide="folder-open"></i>Mở tệp</button></div>
+    <div class="sheet">
+      <div id="editor"></div>
+      <div class="shade" aria-hidden="true"><div class="beamTrack"></div></div>
+      <div id="impact" aria-hidden="true"></div>
+      <div id="caret" aria-hidden="true" hidden><b></b></div>
+      <div class="rail" aria-hidden="true" hidden>
+        <div class="guide"></div>
+        <div id="carriage">
+          <div class="neck"><div></div></div>
+          <div class="housing"><i></i><b></b><em></em></div>
+        </div>
+      </div>
+    </div>
+    <div class="deskFoot">
+      <span id="position">Dòng 10, Cột 2</span>
+      <span class="fill"></span>
+      <span id="autosave" title="Bản nháp lưu trên trình duyệt"><i data-lucide="check"></i><span>Đã lưu</span></span>
+      <span class="vline"></span><span>UTF-8</span>
+      <span id="language" hidden></span>
+      <label class="select" id="cppSelect">C++<span id="version">20</span><i data-lucide="chevron-down"></i>
+        <select aria-label="Chuẩn C++" id="standard"><option value="17">C++17</option><option value="20" selected>C++20</option><option value="23">C++23</option></select>
+      </label>
+    </div>
+  </section>
+  <aside aria-label="Terminal">
+    <section id="screen" hidden>
+      <div class="panelTop"><i data-lucide="monitor"></i><h2 id="pageName"></h2><div class="fill"></div>
+        <button id="fullPage" title="Phóng to hoặc thu nhỏ" aria-label="Phóng to hoặc thu nhỏ"><i data-lucide="maximize"></i></button>
+        <button id="closePage" title="Đóng bản xem trước" aria-label="Đóng bản xem trước"><i data-lucide="x"></i></button>
+      </div>
+      <div id="frame"></div>
+    </section>
+    <section class="console">
+      <div class="panelTop">
+        <i data-lucide="square-terminal"></i><h2>Terminal</h2>
+        <div class="fill"></div>
+        <button id="attach" aria-label="Đính kèm tệp đầu vào" title="Đính kèm tệp cho ifstream hoặc freopen"><i data-lucide="paperclip"></i></button>
+        <input type="file" hidden id="inputFile">
+        <button id="copy" aria-label="Sao chép terminal" title="Sao chép terminal"><i data-lucide="copy"></i></button>
+        <button id="clearOut" aria-label="Xóa terminal" title="Xóa terminal"><i data-lucide="trash-2"></i></button>
+      </div>
+      <div id="attachment" hidden><i data-lucide="file-text"></i><span></span><button id="detach" title="Bỏ tệp" aria-label="Bỏ tệp"><i data-lucide="x"></i></button></div>
+      <div id="result" tabindex="0">
+        <pre id="transcript"><span id="stdout"></span><span id="stdin" role="textbox" contenteditable="plaintext-only" enterkeyhint="send" spellcheck="false" aria-label="Nhập dữ liệu" autocapitalize="off" hidden></span></pre>
+        <pre id="details"></pre>
+        <button id="jump" hidden></button>
+        <div id="files"></div>
+      </div>
+      <div id="status" aria-live="polite">
+        <span id="led"></span><span id="state"></span><span class="fill"></span>
+        <span id="time"></span>
+        <button id="eof" title="Kết thúc nhập (Ctrl + D)" aria-label="Kết thúc nhập" hidden>EOF</button>
+        <button id="send" title="Gửi dữ liệu (Enter)" aria-label="Gửi dữ liệu" hidden><i data-lucide="corner-down-left"></i></button>
+      </div>
+    </section>
+  </aside>
+  <footer>
+    <a id="remote" href="https://godbolt.org/" target="_blank" rel="noreferrer" title="Khi chạy C++, các tệp C++ liên quan, dữ liệu nhập và tệp đính kèm được gửi đến Compiler Explorer">GCC 14.2 · Compiler Explorer</a>
+    <span id="local" hidden>Xem trước trên trình duyệt</span>
+  </footer>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="naming">
+  <form id="nameForm">
+    <h2></h2>
+    <input id="path" aria-label="Đường dẫn" autocomplete="off" spellcheck="false" maxlength="240">
+    <p id="guidance"></p>
+    <div><button type="button" id="cancelName">Hủy</button><button type="submit" id="confirmName">Tạo</button></div>
+  </form>
+</dialog>
+<dialog id="preview">
+  <div class="panelTop"><i data-lucide="file-text"></i><h2></h2><div class="fill"></div><button id="close" aria-label="Đóng"><i data-lucide="x"></i></button></div>
+  <pre></pre><button id="download"><i data-lucide="download"></i> Tải tệp</button>
+</dialog>
+<script>/*SCRIPT*/</script>
+</body>
+</html>
