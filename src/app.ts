@@ -18,6 +18,10 @@ import {
 } from 'lucide'
 import strokes from './assets/keys.pcm'
 import {regions} from './strokes'
+import {appearance,volume} from './appearance'
+import {gitPanel} from './git'
+import {initTeam,liveExtensions,remoteChange,readAccess} from './team'
+import {Settings2,UsersRound,CircleUserRound,GitBranch,LockKeyholeOpen} from 'lucide'
 import {sample,compile,expectsInput} from './compiler'
 
 type Nodes={standard:HTMLSelectElement,preview:HTMLDialogElement,inputFile:HTMLInputElement}
@@ -31,7 +35,7 @@ const aside=document.querySelector('aside')
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
 const phones=matchMedia('(max-width:820px)')
 createIcons({icons:{Play,Square,Volume2,VolumeX,LampDesk,ChevronDown,PanelLeft,FolderPlus,Archive,Plus,Monitor,FilePlus,Search,ListOrdered,MessageSquareCode,Braces,FileCode2,Undo2,Redo2,
-  FolderOpen,Download,Maximize,Minimize,CornerDownLeft,Paperclip,Trash2,FileText,X,SquareTerminal,Copy,Check}})
+  FolderOpen,Download,Maximize,Minimize,CornerDownLeft,Paperclip,Trash2,FileText,X,SquareTerminal,Copy,Check,Settings2,UsersRound,CircleUserRound,GitBranch,LockKeyholeOpen}})
 const key='platen.studio.v2'
 let draft:any={}
 try {
@@ -91,6 +95,15 @@ function toast(text) {
 function saveDraft() {
   clearTimeout(saveTimer)
   saveTimer=null
+  if(project.live){
+    project.live.status()
+    try{
+      const personal=JSON.parse(localStorage.getItem(key)||'{}')
+      Object.assign(personal,{standard:el('standard').value,sound,lamp,monochrome,paper:document.body.dataset.paper})
+      localStorage.setItem(key,JSON.stringify(personal))
+    }catch{}
+    return
+  }
   try{
     const data={project:project.data(),input:previousInput,monochrome,
       standard:el('standard').value,sound,lamp,paper:document.body.dataset.paper}
@@ -106,6 +119,7 @@ function saveDraft() {
 function changed() {
   revision++
   if (!currentRun && lastResult) setStatus('Đã sửa sau lần chạy', 'idle')
+  if(project.live){project.live.status();return}
   el('autosave').lastElementChild.textContent='Đang lưu'
   clearTimeout(saveTimer)
   saveTimer=setTimeout(saveDraft,450)
@@ -144,7 +158,9 @@ function playKey(kind:keyof typeof regions) {
   const [offset,length]=clips[index]
   const click=audio.createBufferSource()
   click.buffer=bank
-  click.connect(audio.destination)
+  const gain=audio.createGain()
+  gain.gain.value=volume()
+  click.connect(gain).connect(audio.destination)
   click.start(0,offset/bank.sampleRate,length/bank.sampleRate)
 }
 el('sound').onclick=()=>{
@@ -234,6 +250,7 @@ const measure={
 function updateView(u) {
   if (u.docChanged) {
     if(project.active)project.files.set(project.active,u.state.doc.toString())
+    if(project.live&&!u.transactions.some(t=>t.annotation(remoteChange)))project.live.edit(project.active,u.changes)
     changed()
     const event=u.transactions.find(t=>t.isUserEvent('input')||t.isUserEvent('delete'))
     if(event){
@@ -250,6 +267,7 @@ function updateView(u) {
     el('redo').disabled=!redoDepth(u.state)
   }
   if(u.docChanged||u.selectionSet||u.geometryChanged||u.viewportChanged||u.focusChanged) {
+    if(u.selectionSet&&project.live)project.live.moved()
     if(u.docChanged||u.selectionSet) {
       const blink=el('caret').firstElementChild.getAnimations()[0]
       if(blink)blink.currentTime=0
@@ -266,6 +284,7 @@ function fresh(path:string,initial=false){
   return EditorState.create({
   doc:source,selection:{anchor:initial?source.length:0},
   extensions:[
+    ...liveExtensions,readAccess.of([]),
     lineNumbers(),highlightActiveLineGutter(),history(),bracketMatching(),closeBrackets(),editing(lang,project),
     syntaxHighlighting(highlight),indentUnit.of('    '),EditorState.tabSize.of(4),
     search({top:true}),EditorView.lineWrapping,
@@ -298,7 +317,7 @@ project.onSwitch=(path,map)=>{
   const updated:typeof saved=new Map()
   saved.forEach((value,name)=>{
     const next=map(name)
-    if(next&&language(next)===language(name)&&project.files.has(next))updated.set(next,value)
+    if(next&&language(next)===language(name)&&project.files.has(next)&&(!project.live||value.state.doc.toString()===project.files.get(next)))updated.set(next,value)
   })
   saved=updated
   const record=saved.get(path)
@@ -660,6 +679,7 @@ function runWeb(){
   })
 }
 function run(){
+  closeGit()
   if(currentRun){stopRun();return}
   if(!activePath||el('run').disabled)return
   expand(false)
@@ -722,3 +742,6 @@ document.addEventListener('keydown',event=>{
   }
 },true)
 resetOutput()
+const closeGit=gitPanel(project)
+appearance(()=>playKey('key'))
+initTeam(project,view,()=>{saveDraft();stopRun();hideWeb();resetOutput();closeGit();saved.clear()})

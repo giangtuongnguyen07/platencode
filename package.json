@@ -1,12 +1,13 @@
 {
   "name": "platen-studio",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "check": "tsc",
     "test": "node test/members.cjs",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "start": "node local.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",

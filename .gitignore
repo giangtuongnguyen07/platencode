@@ -1,2 +1,8 @@
 node_modules/
-source/dist/
+dist/
+.local/
+*.sqlite*
+.wrangler/
+.env*
+*.log
+/index.html

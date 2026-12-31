@@ -38,6 +38,10 @@
       <input type="file" id="folderInput" multiple webkitdirectory hidden>
     </div>
     <div class="fill"></div>
+    <div id="collaborators"></div>
+    <button id="team" aria-label="Dự án nhóm" title="Dự án nhóm và chia sẻ"><i data-lucide="users-round"></i><span>Chia sẻ</span></button>
+    <button id="profile" title="Đăng nhập hoặc tạo tài khoản" aria-label="Tài khoản"><i data-lucide="circle-user-round"></i></button>
+    <span class="vline groupLine"></span>
     <div class="papers" role="group" aria-label="Màu giấy">
       <button data-color="cream" title="Giấy cổ điển" aria-label="Giấy cổ điển" aria-pressed="false"></button>
       <button data-color="white" title="Giấy trắng" aria-label="Giấy trắng" aria-pressed="false"></button>
@@ -48,6 +52,7 @@
     <button id="sound" aria-label="Âm phím" title="Bật hoặc tắt âm phím" aria-pressed="true"><i data-lucide="volume-2"></i><i data-lucide="volume-x"></i></button>
     <button id="lamp" aria-label="Đèn rọi" title="Bật hoặc tắt đèn rọi" aria-pressed="false"><i data-lucide="lamp-desk"></i></button>
     <button id="focus" title="Thu gọn hoặc mở rộng trình soạn thảo" aria-label="Mở rộng trình soạn thảo" aria-pressed="false"><i data-lucide="maximize"></i><i data-lucide="minimize"></i></button>
+    <button id="custom" title="Cài đặt máy đánh chữ" aria-label="Cài đặt"><i data-lucide="settings-2"></i></button>
     <span class="vline end"></span>
     <button id="run" aria-label="Chạy chương trình" aria-keyshortcuts="F10" title="Chạy chương trình (F10)"><i data-lucide="play"></i><i data-lucide="square"></i></button>
   </div>
@@ -60,12 +65,14 @@
       <button id="newFolder" title="Thư mục mới" aria-label="Thư mục mới"><i data-lucide="folder-plus"></i></button>
       <button id="importFolder" title="Mở thư mục từ máy" aria-label="Mở thư mục từ máy"><i data-lucide="folder-open"></i></button>
     </div>
+    <button id="roomBar" hidden><i data-lucide="users-round"></i><span></span></button>
     <div id="tree"></div>
     <button id="zip"><i data-lucide="archive"></i>Tải dự án ZIP</button>
   </nav>
   <section class="desk" aria-label="Soạn thảo">
     <div class="tabBar"><div id="tabs" role="tablist" aria-label="Tệp đã mở"></div>
       <button id="plus" title="Tệp mới" aria-label="Mở tệp mới"><i data-lucide="plus"></i></button>
+      <button id="lockBtn" hidden title="Khóa sửa tệp"><i data-lucide="lock-keyhole-open"></i></button>
     </div>
     <div id="empty" hidden><button id="startFile"><i data-lucide="file-plus"></i>Tệp mới</button><button id="startOpen"><i data-lucide="folder-open"></i>Mở tệp</button></div>
     <div class="sheet">
@@ -103,11 +110,17 @@
     <section class="console">
       <div class="panelTop">
         <i data-lucide="square-terminal"></i><h2>Terminal</h2>
+        <button id="git" title="Git và GitHub" aria-label="Git và GitHub"><i data-lucide="git-branch"></i>Git</button>
         <div class="fill"></div>
         <button id="attach" aria-label="Đính kèm tệp đầu vào" title="Đính kèm tệp cho ifstream hoặc freopen"><i data-lucide="paperclip"></i></button>
         <input type="file" hidden id="inputFile">
         <button id="copy" aria-label="Sao chép terminal" title="Sao chép terminal"><i data-lucide="copy"></i></button>
         <button id="clearOut" aria-label="Xóa terminal" title="Xóa terminal"><i data-lucide="trash-2"></i></button>
+      </div>
+      <div id="gitPanel" hidden>
+        <pre id="gitLog"></pre>
+        <form id="shell"><span>❯</span><input id="command" aria-label="Lệnh Git" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="git status"></form>
+        <button id="connectGit"><i data-lucide="git-branch"></i>Đẩy lên GitHub</button>
       </div>
       <div id="attachment" hidden><i data-lucide="file-text"></i><span></span><button id="detach" title="Bỏ tệp" aria-label="Bỏ tệp"><i data-lucide="x"></i></button></div>
       <div id="result" tabindex="0">
@@ -130,6 +143,9 @@
   </footer>
 </main>
 <div id="toast" role="status" hidden></div>
+<dialog class="panel" id="hub"></dialog>
+<dialog class="panel" id="appearance"></dialog>
+<dialog class="panel" id="github"></dialog>
 <dialog id="naming">
   <form id="nameForm">
     <h2></h2>

@@ -1,4 +1,4 @@
-import {createElement, Folder, FolderOpen, ChevronRight, FileText, FileCode2, FileImage, Pencil, Trash2, X, Hash, Braces, CodeXml} from 'lucide'
+import {createElement, Folder, FolderOpen, ChevronRight, FileText, FileCode2, FileImage, Pencil, Trash2, X, Hash, Braces, CodeXml, LockKeyhole, LockKeyholeOpen} from 'lucide'
 import {strToU8, zipSync} from 'fflate'
 import {base,dir,parents,language,under,demo,Files} from './project'
 const $=(id:string)=>document.getElementById(id)!
@@ -26,6 +26,7 @@ const valid=(p:string)=>p.length<=240 && p.split('/').every(part=>part&&part.tri
 const handheld=matchMedia('(max-width:1050px)')
 const imageBytes=(s:string)=>Uint8Array.from(atob(s.split(',')[1]),c=>c.charCodeAt(0))
 export class Workspace {
+  live:any=null
   files:Files
   folders:Set<string>
   tabs:string[]
@@ -95,6 +96,7 @@ export class Workspace {
     this.onSwitch(path,remap)
     this.render()
     this.onChange(edit)
+    this.live?.switched()
     if(handheld.matches&&focus)this.toggle(false)
   }
   close(p:string){
@@ -104,6 +106,7 @@ export class Workspace {
     else {this.render();this.onChange(false)}
   }
   prompt(mode:'new'|'folder'|'move'|'remove',old=''){
+    if(this.live?.blocked(old))return this.toast('Trưởng nhóm đã khóa tệp này.')
     const dialog=$('naming') as HTMLDialogElement
     const input=$('path') as HTMLInputElement
     const hint=$('guidance')
@@ -129,6 +132,11 @@ export class Workspace {
         return
       }
       dialog.close()
+      if(this.live){
+        if(old)this.live.queue({kind:del?'remove':'move',path:old,to:path})
+        else this.live.queue({kind:'add',files:folder?[]:[[path,'']],folders:[...parents(path).filter(p=>!this.folders.has(p)),...(folder?[path]:[])]})
+        return
+      }
       if(old){
         const rename=(p:string)=>under(p,old)?(del?'':path+p.slice(old.length)):p
         this.files=new Map([...this.files].map(([p,v]):[string,string]=>[rename(p),v]).filter(([p])=>p))
@@ -148,6 +156,7 @@ export class Workspace {
     else {input.focus();input.setSelectionRange(old?dir(old).length+(dir(old)?1:0):input.value.length,input.value.length)}
   }
   async import(items:File[],folder:boolean){
+    const live=this.live
     const list=items.filter(f=>!/(^|\/)(?:node_modules|\.git|\.vscode|\.cache)\//i.test(f.webkitRelativePath)&&/\.(?:cpp|cc|cxx|c|hh|h|hpp|hxx|ipp|tpp|html?|css|js|mjs|txt|json|md|csv|in|inp|out|svg|png|jpe?g|gif|webp|ico)$/i.test(f.name))
     if(!list.length)throw Error('Không tìm thấy tệp mã nguồn hoặc hình ảnh được hỗ trợ.')
     if(list.length>350||list.reduce((n,f)=>n+f.size,0)>1500000)throw Error('Chọn tối đa 350 tệp, tổng dung lượng 1,5 MB mỗi lần mở.')
@@ -173,14 +182,22 @@ export class Workspace {
     let renamed=root
     if(folder)for(let i=2;taken(renamed);i++)renamed=root+'-'+i
     let count=0,first='',skipped=items.length-list.length
+    const added=[],folders=new Set<string>()
+    if(live!==this.live)return
     for(let [path,data] of loaded){
       if(folder)path=renamed+path.slice(root.length)
       if(taken(path)||parents(path).some(d=>this.files.has(d))){skipped++;continue}
-      parents(path).forEach(p=>this.folders.add(p))
-      this.files.set(path,data)
+      if(live){
+        parents(path).forEach(p=>{if(!this.folders.has(p))folders.add(p)})
+        added.push([path,data])
+      }else{
+        parents(path).forEach(p=>this.folders.add(p))
+        this.files.set(path,data)
+      }
       if(language(path)!=='Ảnh'&&(!first||/^(main\.cpp|index\.html)$/i.test(base(path))))first=path
       count++
     }
+    if(live){if(added.length)live.queue({kind:'add',files:added,folders:[...folders]});return}
     this.show(first||this.active,undefined,true)
     this.toast('Đã mở '+count+' tệp'+(skipped?' · Bỏ qua '+skipped+' tệp trùng tên hoặc không hỗ trợ':''))
   }
@@ -201,10 +218,12 @@ export class Workspace {
     for(const path of this.tabs){
       const tab=document.createElement('div')
       tab.className='tab'+(path===current?' active':'')
+      tab.dataset.file=path
       const open=action(path,()=>this.show(path))
       open.setAttribute('role','tab')
       open.setAttribute('aria-selected',String(path===current))
       open.append(fileIcon(path),label(path))
+      if(this.live?.locks.has(path))open.append(createElement(LockKeyhole))
       if(this.tabs.some(p=>p!==path&&base(path)===base(p))&&dir(path)){
         const small=document.createElement('small');small.textContent=dir(path);open.append(small)
       }
@@ -233,6 +252,7 @@ export class Workspace {
         const folder=this.folders.has(path),folded=this.folded.has(path)
         const row=document.createElement('div')
         row.className='row'+(path===current?' active':'')+(path===this.selected?' chosen':'')
+        row.dataset.file=path
         row.style.paddingLeft=8+depth*14+'px'
         const open=action(path,()=>{
           if(folder){
@@ -249,13 +269,18 @@ export class Workspace {
         }else open.append(fileIcon(path))
         open.append(label(path))
         row.append(open)
-        if(language(path)!=='Ảnh'||folder)row.append(action('Đổi tên '+path,()=>this.prompt('move',path),Pencil))
-        row.append(action('Xóa '+path,()=>this.prompt('remove',path),Trash2))
+        if(!folder&&this.live?.locks.has(path))open.append(createElement(LockKeyhole))
+        if(!folder&&this.live?.owner)row.append(action((this.live.locks.has(path)?'Mở khóa ':'Khóa ')+path,()=>this.live.toggleLock(path),this.live.locks.has(path)?LockKeyhole:LockKeyholeOpen))
+        if(!this.live?.blocked(path)){
+          if(language(path)!=='Ảnh'||folder)row.append(action('Đổi tên '+path,()=>this.prompt('move',path),Pencil))
+          row.append(action('Xóa '+path,()=>this.prompt('remove',path),Trash2))
+        }
         tree.append(row)
         if(folder&&!folded)branch(path,depth+1)
       }
     }
     branch('',0)
+    this.live?.decorate()
     button('root').title=this.selected?'Thư mục hiện tại: '+this.selected+' · Nhấn để trở về gốc':'Thư mục gốc'
     for(const id of ['newFile','newFolder','plus'])button(id).title=(id==='newFolder'?'Thư mục mới':'Tệp mới')+(this.selected?' trong '+this.selected:' ở gốc')
   }
